@@ -1,0 +1,418 @@
+table Measure
+	lineageTag: 841d3869-a95f-4401-ab29-476bc003fd56
+
+	/// Delivered sales value before discounts.
+	measure 'Gross Sales' =
+			CALCULATE(
+			    SUM(Fact_Sales[GrossSales]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 01 Sales & Revenue
+		lineageTag: cf5a0aa0-c87a-419a-bab1-8b7de96e3d31
+
+	/// Total discount amount applied to delivered order lines.
+	measure 'Total Discount' =
+			CALCULATE(
+			    SUM(Fact_Sales[DiscountAmount]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 01 Sales & Revenue
+		lineageTag: 4706565b-b98e-4616-b5c3-0b6ff7b0573c
+
+	/// Recognized delivered sales after discounts and before refunds.
+	measure 'Total Revenue' =
+			CALCULATE(
+			    SUM(Fact_Sales[NetSales]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 01 Sales & Revenue
+		lineageTag: 98572277-ec26-4587-9f97-de831f216257
+
+	/// Total refund amount from validated return transactions.
+	measure 'Total Refunds' = SUM(Fact_Returns[RefundAmount])
+		formatString: ₹#,##0.00
+		displayFolder: 01 Sales & Revenue
+		lineageTag: 15b887c2-99c8-4767-bcee-62cc558eecc9
+
+	/// Recognized revenue less refunds occurring in the selected period.
+	measure 'Net Revenue' = [Total Revenue] - [Total Refunds]
+		formatString: ₹#,##0.00
+		displayFolder: 01 Sales & Revenue
+		lineageTag: 0518ad5b-b5f4-44e6-aa0d-26c875afb43a
+
+	/// Distinct accepted orders across all order statuses.
+	measure 'Total Orders' = DISTINCTCOUNT(Fact_Sales[OrderID])
+		formatString: #,##0
+		displayFolder: 01 Sales & Revenue
+		lineageTag: 12790544-98ff-4330-84d7-a4baef5e96a7
+
+	/// Distinct orders containing delivered order lines.
+	measure 'Delivered Orders' =
+			CALCULATE(
+			    DISTINCTCOUNT(Fact_Sales[OrderID]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: #,##0
+		displayFolder: 01 Sales & Revenue
+		lineageTag: d88ccbe5-af6a-4e35-a902-0e21a3c0bf54
+
+	/// Total quantity of products sold through delivered order lines.
+	measure 'Units Sold' =
+			CALCULATE(
+			    SUM(Fact_Sales[Quantity]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: #,##0
+		displayFolder: 01 Sales & Revenue
+		lineageTag: b3a0c898-c579-4bdb-ba04-d112ef9097b4
+
+	/// Average revenue generated per delivered order.
+	measure 'Average Order Value' =
+			DIVIDE(
+			    [Total Revenue],
+			    [Delivered Orders],
+			    0
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 01 Sales & Revenue
+		lineageTag: 2e0fa24b-2e77-4fcf-bc5b-c33145fef88d
+
+	/// Acquisition cost of delivered products.
+	measure 'Total Cost' =
+			CALCULATE(
+			    SUM(Fact_Sales[TotalCost]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 02 Profitability
+		lineageTag: d3bd7c42-d5d2-4ca9-a50e-eba3af9cdf6c
+
+	/// Product-level gross profit before returns and operating expenses.
+	measure 'Gross Profit' = [Total Revenue] - [Total Cost]
+		formatString: ₹#,##0.00
+		displayFolder: 02 Profitability
+		lineageTag: 949f8cbb-abfe-463b-8659-14013896c474
+
+	/// Gross profit as a percentage of recognized revenue.
+	measure 'Profit Margin %' =
+			DIVIDE(
+			    [Gross Profit],
+			    [Total Revenue],
+			    0
+			)
+		formatString: 0.00%
+		displayFolder: 02 Profitability
+		lineageTag: 4d7cd7e4-5e78-48b5-95d0-3ce27adbfd2a
+
+	/// Discounts expressed as a percentage of gross sales.
+	measure 'Discount Rate %' =
+			DIVIDE(
+			    [Total Discount],
+			    [Gross Sales],
+			    0
+			)
+		formatString: 0.00%
+		displayFolder: 02 Profitability
+		lineageTag: 7f552214-6211-4902-8c27-dd5f5bf62828
+
+	/// Delivered order lines generating negative gross profit.
+	measure 'Loss Making Order Lines' =
+			CALCULATE(
+			    COUNTROWS(Fact_Sales),
+			    Fact_Sales[GrossProfit] < 0,
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: #,##0
+		displayFolder: 02 Profitability
+		lineageTag: f1aa4b26-9354-42f1-8257-bbbd2476e29b
+
+	/// Distinct customers with delivered order lines.
+	measure 'Purchasing Customers' =
+			CALCULATE(
+			    DISTINCTCOUNT(Fact_Sales[CustomerID]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: #,##0
+		displayFolder: 03 Customer Analytics
+		lineageTag: 341309a7-dbaf-4d4a-a69c-e4d309eddadd
+
+	/// Distinct customers registered in the customer dimension.
+	measure 'Total Customers' = DISTINCTCOUNT(Dim_Customers[CustomerID])
+		formatString: #,##0
+		displayFolder: 03 Customer Analytics
+		lineageTag: 800526cf-f3eb-4ddf-a67a-72043e6e152a
+
+	/// Average recognized revenue per purchasing customer.
+	measure 'Revenue per Customer' =
+			DIVIDE(
+			    [Total Revenue],
+			    [Purchasing Customers],
+			    0
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 03 Customer Analytics
+		lineageTag: aa65d4da-895c-4685-87ef-f8cf68a0e5c0
+
+	/// Percentage of purchasing customers who placed multiple delivered orders.
+	measure 'Repeat Purchase Rate %' =
+			DIVIDE(
+			    [Repeat Customers],
+			    [Purchasing Customers],
+			    0
+			)
+		formatString: 0.00%
+		displayFolder: 03 Customer Analytics
+		lineageTag: b8a96ffb-e353-49c4-ab23-b4e07358458f
+
+	/// Customers with more than one delivered order in the selected context.
+	measure 'Repeat Customers' =
+			COUNTROWS(
+			    FILTER(
+			        VALUES(Dim_Customers[CustomerID]),
+			        [Delivered Orders] > 1
+			    )
+			)
+		formatString: #,##0
+		displayFolder: 03 Customer Analytics
+		lineageTag: 9a5ef26a-58bf-47b8-b2ee-70286e7ebb74
+
+	/// Cumulative gross profit from the beginning of the calendar year.
+	measure 'YTD Profit' =
+			TOTALYTD(
+			    [Gross Profit],
+			    Dim_Date[Date]
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 04 Time Intelligence
+		lineageTag: 0bce76e4-ee8a-41b8-9047-e3352af8a51a
+
+	/// Recognized revenue for the preceding month.
+	measure 'Previous Month Revenue' =
+			CALCULATE(
+			    [Total Revenue],
+			    DATEADD(Dim_Date[Date], -1, MONTH)
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 04 Time Intelligence
+		lineageTag: c76b73ef-7319-4fb7-b8dd-31c7ee28e7d5
+
+	/// Revenue growth relative to the previous month.
+	measure 'MoM Growth %' =
+			DIVIDE(
+			    [Total Revenue] - [Previous Month Revenue],
+			    [Previous Month Revenue]
+			)
+		formatString: 0.00%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 2b1ca6da-0e87-47aa-b3bb-765bf9b9115f
+
+	/// Recognized revenue for the equivalent prior-year period.
+	measure 'Previous Year Revenue' =
+			CALCULATE(
+			    [Total Revenue],
+			    SAMEPERIODLASTYEAR(Dim_Date[Date])
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 04 Time Intelligence
+		lineageTag: 32505e9e-9f0a-42c2-8347-9ff395dc0515
+
+	/// Revenue growth relative to the equivalent prior-year period.
+	measure 'YoY Growth %' =
+			DIVIDE(
+			    [Total Revenue] - [Previous Year Revenue],
+			    [Previous Year Revenue]
+			)
+		formatString: 0.00%
+		displayFolder: 04 Time Intelligence
+		lineageTag: 88ab1563-3b16-4ea7-a9db-fe5eea22e80e
+
+	/// Cumulative recognized revenue from the beginning of the calendar year.
+	measure 'YTD Revenue' =
+			TOTALYTD(
+			    [Total Revenue],
+			    Dim_Date[Date]
+			)
+		formatString: ₹#,##0.00
+		displayFolder: 04 Time Intelligence
+		lineageTag: 1f270c2f-7584-4a8a-85fd-943fb48ecabb
+
+	/// Distinct orders associated with valid returns in the selected period.
+	measure 'Returned Orders' = DISTINCTCOUNT(Fact_Returns[OrderID])
+		formatString: #,##0
+		displayFolder: 05 Returns & Delivery
+		lineageTag: 29ab457e-e203-4d0b-83a3-1d097b6da76a
+
+	/// Returned orders associated with delivered order lines in the selected cohort.
+	measure 'Returned Order Cohort' =
+			VAR DeliveredLines =
+			    CALCULATETABLE(
+			        VALUES(Fact_Sales[OrderLineID]),
+			        Fact_Sales[Status] = "Delivered"
+			    )
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNT(Fact_Returns[OrderID]),
+			        REMOVEFILTERS(Dim_Date),
+			        TREATAS(
+			            DeliveredLines,
+			            Fact_Returns[OrderLineID]
+			        )
+			    )
+		formatString: #,##0
+		displayFolder: 05 Returns & Delivery
+		lineageTag: e8987e4f-7eab-41f2-b543-9fbbc69e08c0
+
+	/// Percentage of delivered orders associated with observed valid returns.
+	measure 'Return Rate %' =
+			DIVIDE(
+			    [Returned Order Cohort],
+			    [Delivered Orders],
+			    0
+			)
+		formatString: 0.00%
+		displayFolder: 05 Returns & Delivery
+		lineageTag: d8c7031b-af07-4965-8d66-a6208a997ef7
+
+	/// Average delivery duration for delivered order lines.
+	measure 'Average Delivery Days' =
+			CALCULATE(
+			    AVERAGE(Fact_Sales[DeliveryDays]),
+			    Fact_Sales[Status] = "Delivered"
+			)
+		formatString: 0.0
+		displayFolder: 05 Returns & Delivery
+		lineageTag: ac41a205-d9de-4600-ba5f-3b2c3bb92b89
+
+	/// Number of delivered order lines arriving after the promised date.
+	measure 'Delayed Deliveries' =
+			CALCULATE(
+			    COUNTROWS(Fact_Sales),
+			    Fact_Sales[Status] = "Delivered",
+			    Fact_Sales[DeliveryPerformance] = "Delayed"
+			)
+		formatString: #,##0
+		displayFolder: 05 Returns & Delivery
+		lineageTag: db2fe40f-e141-4dd2-9db5-7ff6df9c29b9
+
+	/// Delivered order lines arriving on or before the promised date.
+	measure 'On Time Deliveries' =
+			CALCULATE(
+			    COUNTROWS(Fact_Sales),
+			    Fact_Sales[Status] = "Delivered",
+			    Fact_Sales[DeliveryPerformance] = "On Time"
+			)
+		formatString: #,##0
+		displayFolder: 05 Returns & Delivery
+		lineageTag: c7c7d6ce-604a-42fb-a97e-bdb9b679be88
+
+	/// Average elapsed days between delivery and return.
+	measure 'Average Days Until Return' = AVERAGE(Fact_Returns[DaysUntilReturn])
+		formatString: 0.0
+		displayFolder: 05 Returns & Delivery
+		lineageTag: 4986620a-13e6-4c03-a4f8-f81be2b41edf
+
+	/// Percentage of classified delivered order lines arriving on time.
+	measure 'On Time Delivery Rate %' =
+			DIVIDE(
+			    [On Time Deliveries],
+			    [On Time Deliveries] + [Delayed Deliveries],
+			    0
+			)
+		formatString: 0.00%
+		displayFolder: 05 Returns & Delivery
+		lineageTag: 7db41535-935d-4376-b49a-fe65ae95c6b9
+
+	/// Planned revenue across selected months and regions.
+	measure 'Target Revenue' = SUM(Fact_Targets[TargetRevenue])
+		formatString: ₹#,##0.00
+		displayFolder: 06 Sales Targets
+		lineageTag: 7c697259-cc8a-4c86-bae6-42a9267fb98f
+
+	/// Actual revenue expressed as a percentage of the sales target.
+	measure 'Target Achievement %' =
+			DIVIDE(
+			    [Total Revenue],
+			    [Target Revenue]
+			)
+		formatString: 0.00%
+		displayFolder: 06 Sales Targets
+		lineageTag: 8fbfd37b-891f-4767-b5be-e6c8935d2887
+
+	/// Difference between recognized revenue and planned revenue.
+	measure 'Sales Variance' = [Total Revenue] - [Target Revenue]
+		formatString: ₹#,##0.00
+		displayFolder: 06 Sales Targets
+		lineageTag: 297498fe-914f-41cc-8a31-a5c9d5186cad
+
+	/// Classifies performance against the planned revenue target.
+	measure 'Target Status' =
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([Target Revenue]), "No Target",
+			    [Target Achievement %] >= 1, "Achieved",
+			    [Target Achievement %] >= 0.9, "Near Target",
+			    "Below Target"
+			)
+		displayFolder: 06 Sales Targets
+		lineageTag: 1b4d958f-e0bf-4d5a-b8ea-c7b86f8834c2
+
+	/// Product ranking based on recognized revenue.
+	measure 'Product Revenue Rank' =
+			RANKX(
+			    ALLSELECTED(Dim_Products[ProductName]),
+			    [Total Revenue],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		displayFolder: 07 Rankings & Contribution
+		lineageTag: 803b2f55-604f-4d4b-9f44-987cc43f162a
+
+	/// Customer ranking based on recognized revenue.
+	measure 'Customer Revenue Rank' =
+			RANKX(
+			    ALLSELECTED(Dim_Customers[CustomerID]),
+			    [Total Revenue],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		displayFolder: 07 Rankings & Contribution
+		lineageTag: 9050386c-6e84-4e8f-bd40-b2d14ee6f354
+
+	/// Revenue contribution relative to the selected product portfolio.
+	measure 'Revenue Contribution %' =
+			DIVIDE(
+			    [Total Revenue],
+			    CALCULATE(
+			        [Total Revenue],
+			        ALLSELECTED(Dim_Products)
+			    ),
+			    0
+			)
+		formatString: 0.00%
+		displayFolder: 07 Rankings & Contribution
+		lineageTag: a16ffb3b-1777-4fab-aad9-59b2b69ff16a
+
+	column Placeholder
+		formatString: 0
+		lineageTag: 7728a64d-b4b1-4926-8db0-867d90e2f8df
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measure = calculated
+		mode: import
+		source = Row("Placeholder", BLANK())
+
+	annotation PBI_Id = 9d2c9552b4c448f299e28d42155a1411
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

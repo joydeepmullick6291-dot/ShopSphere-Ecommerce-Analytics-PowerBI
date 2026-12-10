@@ -1,0 +1,165 @@
+table Dim_Date
+	lineageTag: 62e96496-9422-4488-99cb-79ec171494c7
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: da215f05-f0b9-4484-87f2-f3426e2e0406
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: b792b2aa-77af-487b-862e-5a9e7b619fd8
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: b8e286ce-53a5-4821-8a7e-cf40f1caf4ae
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		lineageTag: 01583903-32b0-4efb-bfc5-b33cfdba9690
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthName]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthShort
+		lineageTag: f7623ea7-842c-4a89-bc95-001087ef372c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthShort]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear
+		lineageTag: 5418b13a-b5f7-4c97-a739-56450a98c1ff
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthYear]
+		sortByColumn: YearMonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthSort
+		formatString: 0
+		lineageTag: 14d5605a-0e49-4a31-9538-a04c69f5bb48
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [YearMonthSort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 06ee9a7b-1486-4b79-bf4a-3128c7fee007
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearQuarter
+		lineageTag: a0232c57-c7c7-42df-8ad5-4e0ab8bfa430
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearQuarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		formatString: 0
+		lineageTag: 0dfd23e0-abf4-4619-bca8-21c4b97db514
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Day]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayName
+		lineageTag: 3e73eacd-e7ba-4b63-8bbc-681f93f564d3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DayName]
+		sortByColumn: DayNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayNumber
+		formatString: 0
+		lineageTag: 22e579c7-a6c3-4ea6-b2f5-58a6456f67d5
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [DayNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekNumber
+		formatString: 0
+		lineageTag: ea16e777-c579-4f9c-a358-bf9826911bfc
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [WeekNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		formatString: General Date
+		lineageTag: 433b3968-4de0-4eaa-b237-4765447670b8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthStart]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekend
+		lineageTag: 53b2543e-b0fe-4385-980a-a7971794af38
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekend]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR(
+				        DATE(2024, 1, 1),
+				        DATE(2026, 12, 31)
+				    ),
+				    "Year", YEAR([Date]),
+				    "MonthNumber", MONTH([Date]),
+				    "MonthName", FORMAT([Date], "MMMM"),
+				    "MonthShort", FORMAT([Date], "MMM"),
+				    "MonthYear", FORMAT([Date], "MMM yyyy"),
+				    "YearMonthSort", YEAR([Date]) * 100 + MONTH([Date]),
+				    "Quarter", "Q" & QUARTER([Date]),
+				    "YearQuarter", YEAR([Date]) & " Q" & QUARTER([Date]),
+				    "Day", DAY([Date]),
+				    "DayName", FORMAT([Date], "dddd"),
+				    "DayNumber", WEEKDAY([Date], 2),
+				    "WeekNumber", WEEKNUM([Date], 2),
+				    "MonthStart", DATE(YEAR([Date]), MONTH([Date]), 1),
+				    "Weekend",
+				        IF(WEEKDAY([Date], 2) > 5, "Weekend", "Weekday")
+				)
+
+	annotation PBI_Id = bce238b4ae16477f8ff2ed2b6746d688
+

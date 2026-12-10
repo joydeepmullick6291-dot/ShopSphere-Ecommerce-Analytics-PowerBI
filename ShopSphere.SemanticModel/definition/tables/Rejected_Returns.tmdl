@@ -1,0 +1,170 @@
+table Rejected_Returns
+	lineageTag: cddad04f-34aa-422e-b11d-d6299224da5f
+
+	column ReturnID
+		dataType: string
+		lineageTag: 20facf3a-3ac2-428b-aad2-e2665a65e7e4
+		summarizeBy: none
+		sourceColumn: ReturnID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderLineID
+		dataType: string
+		lineageTag: ffc61481-2a59-4e43-8626-edbcb7a6855c
+		summarizeBy: none
+		sourceColumn: OrderLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReturnDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 07e1fc80-4351-46f6-ba83-7001091b6590
+		summarizeBy: none
+		sourceColumn: ReturnDate
+
+		variation Variation
+			isDefault
+			relationship: bbbce773-1a7a-446b-a42a-f03b528383ad
+			defaultHierarchy: LocalDateTable_f070d5f8-d762-4069-b9d3-da7cce1afc45.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ReturnReason
+		dataType: string
+		lineageTag: b055e6b1-95bd-4812-9e5c-77e22f869b9c
+		summarizeBy: none
+		sourceColumn: ReturnReason
+
+		annotation SummarizationSetBy = Automatic
+
+	column RefundAmount
+		dataType: double
+		lineageTag: 9d1def6c-f1a4-4c51-80a7-ef53d62ab854
+		summarizeBy: sum
+		sourceColumn: RefundAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MatchedOrderLineID
+		dataType: string
+		lineageTag: 94097e6f-c405-4360-9f79-c7486b8f1249
+		summarizeBy: none
+		sourceColumn: MatchedOrderLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: string
+		lineageTag: 51c5581d-91a5-474a-8662-1abceff25782
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 7de56a82-8936-46a7-b1e3-90d5b24ce056
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		lineageTag: 5f42dcbd-ae2e-4703-86c2-3103b9561fdc
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 00ce9940-4159-427c-ba4a-c4d5776e8ca8
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: a9389750-ac6a-4514-b153-3d43622e325c
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeliveryDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8d786482-760e-4b23-b79a-9a674db961f2
+		summarizeBy: none
+		sourceColumn: DeliveryDate
+
+		variation Variation
+			isDefault
+			relationship: dfe9774f-c337-48fc-b069-e0245c01ceae
+			defaultHierarchy: LocalDateTable_b25d5873-da11-467a-b0dd-cc5ca4e1d2b8.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fd06734e-5313-4af5-9cf4-01ac75a99b1f
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		variation Variation
+			isDefault
+			relationship: 7a49f561-8d42-4134-b701-07a42f3ae993
+			defaultHierarchy: LocalDateTable_35234c74-5a7d-499c-9dc6-2dc141b35c60.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column NetSales
+		dataType: double
+		lineageTag: 28386c2c-d4ae-40e0-a8f9-95c5eb087b93
+		summarizeBy: sum
+		sourceColumn: NetSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DeliveryPerformance
+		dataType: string
+		lineageTag: b78ced6e-ca62-4b93-b24f-856ff6d3c0ba
+		summarizeBy: none
+		sourceColumn: DeliveryPerformance
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReturnValidation
+		dataType: string
+		lineageTag: 19d5089a-3f1c-4c1f-9354-b0800ed54982
+		summarizeBy: none
+		sourceColumn: ReturnValidation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Rejected_Returns = m
+		mode: import
+		source =
+				let
+				  Source = Staging_Returns,
+				  #"Filtered rows" = Table.SelectRows(Source, each ([ReturnValidation] = "Unmatched Order"))
+				in
+				  #"Filtered rows"
+
+	annotation PBI_ResultType = Table
+

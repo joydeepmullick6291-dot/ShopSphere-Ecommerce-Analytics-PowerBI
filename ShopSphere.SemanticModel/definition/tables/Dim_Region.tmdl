@@ -1,0 +1,38 @@
+table Dim_Region
+	lineageTag: 706f1c7f-0d6a-4090-87b1-845ef2bdf384
+
+	column RegionID
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d547f29-741f-47ff-af76-975fd274c2d3
+		summarizeBy: count
+		sourceColumn: RegionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 9c9ceee8-e95f-4da9-a6c3-db3b92e7de35
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Region = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [RegionID = Int64.Type, Region = text],
+				        {
+				            {1, "North"},
+				            {2, "South"},
+				            {3, "East"},
+				            {4, "West"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

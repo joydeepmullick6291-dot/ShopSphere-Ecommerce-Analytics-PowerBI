@@ -1,0 +1,177 @@
+table Fact_Returns
+	lineageTag: eaf7fffe-7acd-4a75-8d11-5cbce1c2f7ea
+
+	column ReturnID
+		dataType: string
+		lineageTag: dbcd3001-46c2-4f59-ac79-3e34e8b81e0d
+		summarizeBy: none
+		sourceColumn: ReturnID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderLineID
+		dataType: string
+		lineageTag: 589fb8d5-c64e-4cb5-81a2-e0654b2c02f5
+		summarizeBy: none
+		sourceColumn: OrderLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReturnDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 20966636-7ef5-4797-a019-443cdf77e002
+		summarizeBy: none
+		sourceColumn: ReturnDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ReturnReason
+		dataType: string
+		lineageTag: a9926101-f11d-4c7d-9a95-7d8dbccd31b6
+		summarizeBy: none
+		sourceColumn: ReturnReason
+
+		annotation SummarizationSetBy = Automatic
+
+	column RefundAmount
+		dataType: double
+		lineageTag: fe09e55e-418f-43d8-808c-fbf4e116bcc1
+		summarizeBy: sum
+		sourceColumn: RefundAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MatchedOrderLineID
+		dataType: string
+		lineageTag: 0d67eda1-0a0f-4c77-a968-44d09e51d6e5
+		summarizeBy: none
+		sourceColumn: MatchedOrderLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: string
+		lineageTag: 02f0ea00-14e1-4ed5-8a5c-38f89d244fbb
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 2803a8ad-68c1-47ce-b34d-1b40471fad48
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		lineageTag: 1eab0ab7-d7a9-4e2c-93d5-64cc4ebda7ca
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 39744ce0-1e4c-4ff2-8e26-1c9719666567
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 932cb165-da31-4a08-bf92-d7b79414a7a6
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeliveryDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 20df14ef-6fbf-4749-8572-fb62bf0ba339
+		summarizeBy: none
+		sourceColumn: DeliveryDate
+
+		variation Variation
+			isDefault
+			relationship: a1222275-0822-4427-8f3d-99ea0c65f58c
+			defaultHierarchy: LocalDateTable_b7396a10-4543-4fe0-aec6-f758697275e2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: da00b8ec-44d0-4c33-b3ce-360a6656093a
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		variation Variation
+			isDefault
+			relationship: bc15321f-7368-4942-a639-bc474eae8647
+			defaultHierarchy: LocalDateTable_3fbd9abd-414c-4699-bf2d-1f5daf989cf9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column NetSales
+		dataType: double
+		lineageTag: 7900fcd5-74df-4302-a3b3-6eb3e3a9de18
+		summarizeBy: sum
+		sourceColumn: NetSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DeliveryPerformance
+		dataType: string
+		lineageTag: 8e34c957-ea64-4ba9-a302-c922a5f5f5d1
+		summarizeBy: none
+		sourceColumn: DeliveryPerformance
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReturnValidation
+		dataType: string
+		lineageTag: 85df3124-227a-43a4-a8dd-21d87193c37a
+		summarizeBy: none
+		sourceColumn: ReturnValidation
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysUntilReturn
+		dataType: int64
+		formatString: 0
+		lineageTag: a6d80f97-6d85-4e4e-9131-8490285f9f12
+		summarizeBy: sum
+		sourceColumn: DaysUntilReturn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Returns = m
+		mode: import
+		source =
+				let
+				  Source = Staging_Returns,
+				  #"Added custom" = Table.AddColumn(Source, "DaysUntilReturn", each if [DeliveryDate] = null then null
+				else Duration.Days([ReturnDate] - [DeliveryDate])),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Added custom", {{"DaysUntilReturn", Int64.Type}}),
+				  #"Filtered rows" = Table.SelectRows(#"Changed column type", each ([ReturnValidation] = "Valid"))
+				in
+				  #"Filtered rows"
+
+	annotation PBI_ResultType = Table
+

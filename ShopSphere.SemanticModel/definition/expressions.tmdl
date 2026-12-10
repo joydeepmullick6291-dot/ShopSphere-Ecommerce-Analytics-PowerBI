@@ -1,0 +1,82 @@
+expression Staging_Orders =
+		let
+		  Source = Excel.Workbook(File.Contents("D:\ShopSphere\Data\Ecommerce_Raw_Data.xlsx"), null, true),
+		  #"Navigation 1" = Source{[Item = "Orders", Kind = "Sheet"]}[Data],
+		  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+		  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"OrderDate", type date}, {"OrderLineID", type text}, {"OrderID", type text}, {"CustomerID", type text}, {"ProductID", type text}, {"Region", type text}, {"Quantity", Int64.Type}, {"UnitPrice", type number}, {"Discount", Percentage.Type}, {"Channel", type text}, {"Status", type text}, {"PromisedDate", type date}, {"DeliveryDate", type date}}),
+		  #"Removed duplicates" = Table.Distinct(#"Changed column type", {"OrderLineID"}),
+		  #"Trimmed text" = Table.TransformColumns(#"Removed duplicates", {{"OrderID", each Text.Trim(_), type nullable text}, {"CustomerID", each Text.Trim(_), type nullable text}, {"ProductID", each Text.Trim(_), type nullable text}, {"Region", each Text.Trim(_), type nullable text}, {"Channel", each Text.Trim(_), type nullable text}, {"Status", each Text.Trim(_), type nullable text}}),
+		  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"OrderID", each Text.Clean(_), type nullable text}, {"CustomerID", each Text.Clean(_), type nullable text}, {"ProductID", each Text.Clean(_), type nullable text}, {"Region", each Text.Clean(_), type nullable text}, {"Channel", each Text.Clean(_), type nullable text}, {"Status", each Text.Clean(_), type nullable text}}),
+		  #"Capitalized each word" = Table.TransformColumns(#"Cleaned text", {{"Status", each Text.Proper(_), type nullable text}, {"Channel", each Text.Proper(_), type nullable text}, {"Region", each Text.Proper(_), type nullable text}}),
+		  #"Added custom" = Table.AddColumn(#"Capitalized each word", "CleanOrderDate", each let
+		    d = Text.Trim(Text.From([OrderDate]))
+		in
+		    try Date.FromText(d, [Format="yyyy-MM-dd"])
+		    otherwise try Date.FromText(d, [Culture="en-GB"])
+		    otherwise null),
+		  #"Changed column type 1" = Table.TransformColumnTypes(#"Added custom", {{"CleanOrderDate", type date}}),
+		  #"Removed columns" = Table.RemoveColumns(#"Changed column type 1", {"OrderDate"}),
+		  #"Renamed columns" = Table.RenameColumns(#"Removed columns", {{"CleanOrderDate", "OrderDate"}}),
+		  #"Added custom 1" = Table.AddColumn(#"Renamed columns", "CleanUnitPrice", each try Number.FromText(
+		    Text.Replace(
+		        Text.Replace(
+		            Text.Trim(Text.From([UnitPrice])),
+		            "₹", ""
+		        ),
+		        ",", ""
+		    ),
+		    "en-US"
+		) otherwise null),
+		  #"Changed column type 2" = Table.TransformColumnTypes(#"Added custom 1", {{"CleanUnitPrice", type number}}),
+		  #"Removed columns 1" = Table.RemoveColumns(#"Changed column type 2", {"UnitPrice"}),
+		  #"Renamed columns 1" = Table.RenameColumns(#"Removed columns 1", {{"CleanUnitPrice", "UnitPrice"}}),
+		  #"Changed column type 3" = Table.TransformColumnTypes(#"Renamed columns 1", {{"Quantity", Int64.Type}, {"Discount", type number}}),
+		  #"Merged queries" = Table.NestedJoin(#"Changed column type 3", {"CustomerID"}, Dim_Customers, {"CustomerID"}, "Dim_Customers", JoinKind.LeftOuter),
+		  #"Expanded Dim_Customers" = Table.ExpandTableColumn(#"Merged queries", "Dim_Customers", {"CustomerID"}, {"Dim_Customers.CustomerID"}),
+		  #"Renamed columns 2" = Table.RenameColumns(#"Expanded Dim_Customers", {{"Dim_Customers.CustomerID", "MatchedCustomerID"}}),
+		  #"Merged queries 1" = Table.NestedJoin(#"Renamed columns 2", {"ProductID"}, Dim_Products, {"ProductID"}, "Dim_Products", JoinKind.LeftOuter),
+		  #"Expanded Dim_Products" = Table.ExpandTableColumn(#"Merged queries 1", "Dim_Products", {"ProductID", "UnitCost"}, {"Dim_Products.ProductID", "Dim_Products.UnitCost"}),
+		  #"Renamed columns 3" = Table.RenameColumns(#"Expanded Dim_Products", {{"Dim_Products.ProductID", "MatchedProductID"}, {"Dim_Products.UnitCost", "UnitCost"}}),
+		  #"Added custom 2" = Table.AddColumn(#"Renamed columns 3", "DataQualityStatus", each if [OrderDate] = null then "Invalid Date"
+		else if [CustomerID] = null or [CustomerID] = "" then "Missing Customer"
+		else if [MatchedCustomerID] = null then "Unknown Customer"
+		else if [MatchedProductID] = null then "Unknown Product"
+		else if [Quantity] = null or [Quantity] <= 0 then "Invalid Quantity"
+		else if [UnitPrice] = null or [UnitPrice] <= 0 then "Invalid Price"
+		else if [Discount] = null or [Discount] < 0 or [Discount] > 1 then "Invalid Discount"
+		else "Valid"),
+		  #"Changed column type 4" = Table.TransformColumnTypes(#"Added custom 2", {{"DataQualityStatus", type text}})
+		in
+		  #"Changed column type 4"
+	lineageTag: 417748d1-b056-4656-93ea-40b90064b852
+
+	annotation PBI_ResultType = Table
+
+expression Staging_Returns =
+		let
+		  Source = Excel.Workbook(File.Contents("D:\ShopSphere\Data\Ecommerce_Raw_Data.xlsx"), null, true),
+		  #"Navigation 1" = Source{[Item = "Returns", Kind = "Sheet"]}[Data],
+		  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+		  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"ReturnID", type text}, {"OrderLineID", type text}, {"ReturnDate", type date}, {"ReturnReason", type text}, {"RefundAmount", type number}}, "en-US"),
+		  #"Trimmed text" = Table.TransformColumns(#"Changed column type", {{"ReturnID", each Text.Trim(_), type nullable text}, {"OrderLineID", each Text.Trim(_), type nullable text}, {"ReturnReason", each Text.Trim(_), type nullable text}}),
+		  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"ReturnID", each Text.Clean(_), type nullable text}, {"OrderLineID", each Text.Clean(_), type nullable text}, {"ReturnReason", each Text.Clean(_), type nullable text}}),
+		  #"Capitalized each word" = Table.TransformColumns(#"Cleaned text", {{"ReturnReason", each Text.Proper(_), type nullable text}}),
+		  #"Removed duplicates" = Table.Distinct(#"Capitalized each word", {"ReturnID"}),
+		  #"Merged queries" = Table.NestedJoin(#"Removed duplicates", {"OrderLineID"}, Fact_Sales, {"OrderLineID"}, "Fact_Sales", JoinKind.LeftOuter),
+		  #"Expanded Fact_Sales" = Table.ExpandTableColumn(#"Merged queries", "Fact_Sales", {"OrderLineID", "OrderID", "CustomerID", "ProductID", "Region", "Status", "DeliveryDate", "OrderDate", "NetSales", "DeliveryPerformance"}, {"OrderLineID.1", "OrderID", "CustomerID", "ProductID", "Region", "Status", "DeliveryDate", "OrderDate", "NetSales", "DeliveryPerformance"}),
+		  #"Renamed columns" = Table.RenameColumns(#"Expanded Fact_Sales", {{"OrderLineID.1", "MatchedOrderLineID"}}),
+		  #"Added custom" = Table.AddColumn(#"Renamed columns", "ReturnValidation", each if [MatchedOrderLineID] = null then "Unmatched Order"
+		else if [Status] <> "Delivered" then "Invalid Order Status"
+		else if [ReturnDate] = null then "Missing Return Date"
+		else if [RefundAmount] = null or [RefundAmount] <= 0 then "Invalid Refund"
+		else if [RefundAmount] > [NetSales] then "Excess Refund"
+		else if [DeliveryDate] = null then "Missing Delivery Date"
+		else if [ReturnDate] < [DeliveryDate] then "Invalid Return Date"
+		else "Valid"),
+		  #"Changed column type 1" = Table.TransformColumnTypes(#"Added custom", {{"ReturnValidation", type text}})
+		in
+		  #"Changed column type 1"
+	lineageTag: 13c23402-3de6-4363-b97f-c084d8dbbd3c
+
+	annotation PBI_ResultType = Table
+

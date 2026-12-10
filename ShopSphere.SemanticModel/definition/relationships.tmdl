@@ -1,0 +1,90 @@
+relationship 40f5d1f5-525e-4a50-bc0d-b89e5a888890
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Rejected_Orders.PromisedDate
+	toColumn: LocalDateTable_0307ba62-d02e-49e5-ad1e-d833b057ea38.Date
+
+relationship 5c3d759d-e897-473c-9b9d-28c8bceca1e6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Rejected_Orders.DeliveryDate
+	toColumn: LocalDateTable_0215c49e-1bb8-4f48-8617-3490ad759d8d.Date
+
+relationship 64893712-aca8-4d7e-8cc2-15c82cde238e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Rejected_Orders.OrderDate
+	toColumn: LocalDateTable_f346e9d4-cd19-49f2-b81f-db1ce112114a.Date
+
+relationship 986d7485-5017-455f-a9a8-d2ba0d56b35d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Sales.PromisedDate
+	toColumn: LocalDateTable_c66eccc2-0781-44dd-b7f8-730d9f95994e.Date
+
+relationship 36dacd18-23b2-49bc-b93d-72689daf442b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Sales.DeliveryDate
+	toColumn: LocalDateTable_3c0c82db-d2c3-40c0-8c42-5e3c8fe51771.Date
+
+relationship a1222275-0822-4427-8f3d-99ea0c65f58c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Returns.DeliveryDate
+	toColumn: LocalDateTable_b7396a10-4543-4fe0-aec6-f758697275e2.Date
+
+relationship bc15321f-7368-4942-a639-bc474eae8647
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Returns.OrderDate
+	toColumn: LocalDateTable_3fbd9abd-414c-4699-bf2d-1f5daf989cf9.Date
+
+relationship bbbce773-1a7a-446b-a42a-f03b528383ad
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Rejected_Returns.ReturnDate
+	toColumn: LocalDateTable_f070d5f8-d762-4069-b9d3-da7cce1afc45.Date
+
+relationship dfe9774f-c337-48fc-b069-e0245c01ceae
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Rejected_Returns.DeliveryDate
+	toColumn: LocalDateTable_b25d5873-da11-467a-b0dd-cc5ca4e1d2b8.Date
+
+relationship 7a49f561-8d42-4134-b701-07a42f3ae993
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Rejected_Returns.OrderDate
+	toColumn: LocalDateTable_35234c74-5a7d-499c-9dc6-2dc141b35c60.Date
+
+relationship 60313fa7-d9a4-b525-66fb-c12a4af50e2a
+	fromColumn: Fact_Returns.ProductID
+	toColumn: Dim_Products.ProductID
+
+relationship f583736f-475d-39e3-a848-b802b5271f2c
+	fromColumn: Fact_Returns.Region
+	toColumn: Dim_Region.Region
+
+relationship bf74426e-4a87-1f6c-929c-f05c4b8cc59f
+	fromColumn: Fact_Returns.ReturnDate
+	toColumn: Dim_Date.Date
+
+relationship 56f49241-b9a5-0eab-925a-c80636bd93b6
+	fromColumn: Fact_Returns.CustomerID
+	toColumn: Dim_Customers.CustomerID
+
+relationship c3bc1c54-5111-f6d0-bb6b-fed95f575a53
+	fromColumn: Fact_Sales.CustomerID
+	toColumn: Dim_Customers.CustomerID
+
+relationship 9e588df0-4c6c-9748-689f-779b78452a0c
+	fromColumn: Fact_Sales.ProductID
+	toColumn: Dim_Products.ProductID
+
+relationship a1e32506-c8c1-73f7-5ceb-067753e846ff
+	fromColumn: Fact_Sales.Region
+	toColumn: Dim_Region.Region
+
+relationship 02663e1f-e198-97c6-62a9-0bf3856fae69
+	fromColumn: Fact_Sales.OrderDate
+	toColumn: Dim_Date.Date
+
+relationship 15ea18de-277b-2115-529c-aa7afefea6c1
+	fromColumn: Fact_Targets.Region
+	toColumn: Dim_Region.Region
+
+relationship 79329e70-5686-3f33-1691-17d076b65f3d
+	fromColumn: Fact_Targets.MonthStart
+	toColumn: Dim_Date.Date
+

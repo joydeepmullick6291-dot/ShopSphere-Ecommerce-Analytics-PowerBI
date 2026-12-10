@@ -1,0 +1,96 @@
+table Dim_Products
+	lineageTag: f0b81e81-c7fb-49e5-8751-1c654b8c7acd
+
+	column ProductID
+		dataType: string
+		lineageTag: a16b361e-1148-48fb-8b24-77c9ce8239b2
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: 3cc64357-c630-4384-a8e3-c62fa1d6695d
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 33d0d6a7-b036-4f9e-add5-e4dba7e4750f
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: 4df0002c-625c-4d08-98b1-7eaa21dd4ded
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitCost
+		dataType: double
+		lineageTag: 5f09a23b-42b3-4469-b259-6a3879c18598
+		summarizeBy: sum
+		sourceColumn: UnitCost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ListPrice
+		dataType: double
+		lineageTag: d8766643-1cd3-499e-9a2e-b3e721932658
+		summarizeBy: sum
+		sourceColumn: ListPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PriceValidation
+		dataType: string
+		lineageTag: a9d2dc62-d7f8-4170-8f68-42d0326eb8c9
+		summarizeBy: none
+		sourceColumn: PriceValidation
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductMargin
+		dataType: double
+		lineageTag: b9a441b7-e3fb-4d07-967e-f95d142e4f24
+		summarizeBy: sum
+		sourceColumn: ProductMargin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Dim_Products = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\ShopSphere\Data\Ecommerce_Raw_Data.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Products", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"ProductID", type text}, {"ProductName", type text}, {"Category", type text}, {"Subcategory", type text}, {"UnitCost", type number}, {"ListPrice", type number}}, "en-US"),
+				  #"Trimmed text" = Table.TransformColumns(#"Changed column type", {{"ProductID", each Text.Trim(_), type nullable text}, {"ProductName", each Text.Trim(_), type nullable text}, {"Category", each Text.Trim(_), type nullable text}, {"Subcategory", each Text.Trim(_), type nullable text}}),
+				  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"ProductID", each Text.Clean(_), type nullable text}, {"ProductName", each Text.Clean(_), type nullable text}, {"Category", each Text.Clean(_), type nullable text}, {"Subcategory", each Text.Clean(_), type nullable text}}),
+				  #"Capitalized each word" = Table.TransformColumns(#"Cleaned text", {{"Category", each Text.Proper(_), type nullable text}}),
+				  #"Added custom" = Table.AddColumn(#"Capitalized each word", "PriceValidation", each if [UnitCost] = null or [ListPrice] = null then "Missing Price"
+				else if [UnitCost] <= 0 or [ListPrice] <= 0 then "Invalid Price"
+				else if [ListPrice] < [UnitCost] then "Below Cost"
+				else "Valid"),
+				  #"Added custom 1" = Table.AddColumn(#"Added custom", "ProductMargin", each if [ListPrice] = null or [ListPrice] <= 0 or [UnitCost] = null then null
+				else ([ListPrice] - [UnitCost]) / [ListPrice]),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Added custom 1", {{"ProductMargin", Percentage.Type}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

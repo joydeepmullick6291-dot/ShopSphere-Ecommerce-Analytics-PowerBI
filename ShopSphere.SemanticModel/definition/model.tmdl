@@ -1,0 +1,40 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Staging_Orders","Dim_Customers","Dim_Products","Staging_Returns","Fact_Targets","Rejected_Orders","Fact_Sales","Fact_Returns","Rejected_Returns","Dim_Region","Data_Quality_Audit"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+ref table Dim_Customers
+ref table Dim_Products
+ref table Fact_Targets
+ref table DateTableTemplate_c29da5cf-4dfd-4c65-a1b9-b3cf045cfaac
+ref table Rejected_Orders
+ref table LocalDateTable_0307ba62-d02e-49e5-ad1e-d833b057ea38
+ref table LocalDateTable_0215c49e-1bb8-4f48-8617-3490ad759d8d
+ref table LocalDateTable_f346e9d4-cd19-49f2-b81f-db1ce112114a
+ref table Fact_Sales
+ref table LocalDateTable_c66eccc2-0781-44dd-b7f8-730d9f95994e
+ref table LocalDateTable_3c0c82db-d2c3-40c0-8c42-5e3c8fe51771
+ref table Fact_Returns
+ref table LocalDateTable_b7396a10-4543-4fe0-aec6-f758697275e2
+ref table LocalDateTable_3fbd9abd-414c-4699-bf2d-1f5daf989cf9
+ref table Rejected_Returns
+ref table LocalDateTable_f070d5f8-d762-4069-b9d3-da7cce1afc45
+ref table LocalDateTable_b25d5873-da11-467a-b0dd-cc5ca4e1d2b8
+ref table LocalDateTable_35234c74-5a7d-499c-9dc6-2dc141b35c60
+ref table Dim_Region
+ref table Data_Quality_Audit
+ref table Dim_Date
+ref table Measure
+
+ref cultureInfo en-US
+

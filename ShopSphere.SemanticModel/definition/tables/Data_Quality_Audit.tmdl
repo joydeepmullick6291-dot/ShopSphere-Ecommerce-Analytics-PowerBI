@@ -1,0 +1,71 @@
+table Data_Quality_Audit
+	lineageTag: 7d89bde8-b7e0-435f-8a7f-dbe6bcd14a6f
+
+	column TableName
+		dataType: string
+		lineageTag: 0ab81aeb-47ef-447c-9088-c67c3c2a5beb
+		summarizeBy: none
+		sourceColumn: TableName
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecordStatus
+		dataType: string
+		lineageTag: a13f7e5f-9170-420f-9127-ed3c5f59e154
+		summarizeBy: none
+		sourceColumn: RecordStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecordCount
+		dataType: int64
+		formatString: 0
+		lineageTag: b6a3a7c1-7674-495c-9853-8f21d682b407
+		summarizeBy: sum
+		sourceColumn: RecordCount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Data_Quality_Audit = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        {"TableName", "RecordStatus", "RecordCount"},
+				        {
+				            {"Orders", "Accepted",
+				                Table.RowCount(Fact_Sales)},
+				
+				            {"Orders", "Rejected",
+				                Table.RowCount(Rejected_Orders)},
+				
+				            {"Returns", "Accepted",
+				                Table.RowCount(Fact_Returns)},
+				
+				            {"Returns", "Rejected",
+				                Table.RowCount(Rejected_Returns)},
+				
+				            {"Customers", "Accepted",
+				                Table.RowCount(Dim_Customers)},
+				
+				            {"Products", "Accepted",
+				                Table.RowCount(Dim_Products)},
+				
+				            {"Sales Targets", "Accepted",
+				                Table.RowCount(Fact_Targets)}
+				        }
+				    ),
+				
+				    ChangedType = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"TableName", type text},
+				            {"RecordStatus", type text},
+				            {"RecordCount", Int64.Type}
+				        }
+				    )
+				in
+				    ChangedType
+
+	annotation PBI_ResultType = Table
+

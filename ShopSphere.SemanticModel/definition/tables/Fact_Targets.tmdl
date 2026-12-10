@@ -1,0 +1,73 @@
+table Fact_Targets
+	lineageTag: 5b7b7b84-9d55-4cad-8e49-15bcaa30d9fb
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 57face37-300d-47d3-aa10-be86e0a75b31
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Region
+		dataType: string
+		lineageTag: fbb2e19b-792f-4bdc-8af0-302bba13dce8
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetRevenue
+		dataType: double
+		lineageTag: d3552c87-2bc4-40cb-82bf-801f7b9383af
+		summarizeBy: sum
+		sourceColumn: TargetRevenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TargetValidation
+		dataType: string
+		lineageTag: 69fd71ba-76d8-46ed-bc76-4c39cf6e7cb4
+		summarizeBy: none
+		sourceColumn: TargetValidation
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear
+		dataType: string
+		lineageTag: aed611ef-aacf-4e1f-a78e-f25e7d3e3ce7
+		summarizeBy: none
+		sourceColumn: MonthYear
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Targets = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\ShopSphere\Data\Ecommerce_Raw_Data.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Sales Targets", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"MonthStart", type date}, {"Region", type text}, {"TargetRevenue", type number}}, "en-US"),
+				  #"Trimmed text" = Table.TransformColumns(#"Changed column type", {{"Region", each Text.Trim(_), type nullable text}}),
+				  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"Region", each Text.Clean(_), type nullable text}}),
+				  #"Capitalized each word" = Table.TransformColumns(#"Cleaned text", {{"Region", each Text.Proper(_), type nullable text}}),
+				  #"Added custom" = Table.AddColumn(#"Capitalized each word", "TargetValidation", each if [MonthStart] = null then "Invalid Date"
+				else if Date.Day([MonthStart]) <> 1 then "Invalid Month Start"
+				else if [TargetRevenue] = null or [TargetRevenue] <= 0 then "Invalid Target"
+				else if not List.Contains(
+				    {"North", "South", "East", "West"},
+				    [Region]
+				) then "Invalid Region"
+				else "Valid"),
+				  #"Added custom 1" = Table.AddColumn(#"Added custom", "MonthYear", each Date.ToText([MonthStart], "MMM yyyy", "en-US"))
+				in
+				  #"Added custom 1"
+
+	annotation PBI_ResultType = Table
+

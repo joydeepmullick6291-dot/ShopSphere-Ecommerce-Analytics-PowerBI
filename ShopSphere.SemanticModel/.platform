@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ShopSphere"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e6173184-71ae-4f76-8b93-817f9b1d908b"
+  }
+}

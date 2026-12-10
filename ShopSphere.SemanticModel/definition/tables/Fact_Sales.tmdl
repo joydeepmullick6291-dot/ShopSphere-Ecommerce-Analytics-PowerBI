@@ -1,0 +1,268 @@
+table Fact_Sales
+	lineageTag: c21d9a85-fb2e-4d7c-af5d-c7a26fbcd65b
+
+	column OrderLineID
+		dataType: string
+		lineageTag: f0273a6e-ed57-4f03-9266-308c9006fefd
+		summarizeBy: none
+		sourceColumn: OrderLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: string
+		lineageTag: 971b293f-2c47-4a5b-8767-eab37f1c6160
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: bfbfa2ad-7fdb-477e-b97f-f9cf6fd0d219
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		lineageTag: 26519388-1fcf-48ca-9881-dfc28c934010
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 9012f9c7-29e6-48e3-ba82-e0491fab94b5
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 7aabae55-44a1-4e00-98e6-4f8dbab7e0cf
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		lineageTag: 068fccc1-4e5d-46b3-9858-a5cd7832e65d
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Channel
+		dataType: string
+		lineageTag: a722c504-b75f-44a8-9c4b-ef7dbfc4ec6c
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 92550eae-9fe6-42ef-903a-87aebb49c2c3
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column PromisedDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e0a2f7f7-ff24-4bb9-9b75-dc443c92c710
+		summarizeBy: none
+		sourceColumn: PromisedDate
+
+		variation Variation
+			isDefault
+			relationship: 986d7485-5017-455f-a9a8-d2ba0d56b35d
+			defaultHierarchy: LocalDateTable_c66eccc2-0781-44dd-b7f8-730d9f95994e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DeliveryDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c0a44bf2-c583-491f-b3ba-3166985ff2ed
+		summarizeBy: none
+		sourceColumn: DeliveryDate
+
+		variation Variation
+			isDefault
+			relationship: 36dacd18-23b2-49bc-b93d-72689daf442b
+			defaultHierarchy: LocalDateTable_3c0c82db-d2c3-40c0-8c42-5e3c8fe51771.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0d81df4e-e44b-4a98-a40c-b00243bfba4d
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UnitPrice
+		dataType: double
+		lineageTag: a360f81a-e1c4-4a15-a577-7ca51d361dd9
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MatchedCustomerID
+		dataType: string
+		lineageTag: 0c5410d3-05b3-407a-9c44-08b9caefc837
+		summarizeBy: none
+		sourceColumn: MatchedCustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MatchedProductID
+		dataType: string
+		lineageTag: c672af29-82e0-4347-8fd7-9b40a190b1ec
+		summarizeBy: none
+		sourceColumn: MatchedProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitCost
+		dataType: double
+		lineageTag: 55d54ed2-431e-4a38-9667-22961e26b1f3
+		summarizeBy: sum
+		sourceColumn: UnitCost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DataQualityStatus
+		dataType: string
+		lineageTag: ac98ea88-08a7-48bf-b2d0-6d2a6990c316
+		summarizeBy: none
+		sourceColumn: DataQualityStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column GrossSales
+		dataType: double
+		lineageTag: 5bf7c05f-77d2-434d-9378-1c461b2523b5
+		summarizeBy: sum
+		sourceColumn: GrossSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DiscountAmount
+		dataType: double
+		lineageTag: f7f78243-1f7a-4150-8905-69c5d95f2b53
+		summarizeBy: sum
+		sourceColumn: DiscountAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NetSales
+		dataType: double
+		lineageTag: 6c6dd1d7-eefa-4b28-95a5-6491da93d1ac
+		summarizeBy: sum
+		sourceColumn: NetSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TotalCost
+		dataType: double
+		lineageTag: 8e7b4473-05f9-4f2d-bf52-900de057ddcf
+		summarizeBy: sum
+		sourceColumn: TotalCost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column GrossProfit
+		dataType: double
+		lineageTag: 441a52cd-867f-400e-b9d9-2be292669801
+		summarizeBy: sum
+		sourceColumn: GrossProfit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ProfitMargin
+		dataType: double
+		lineageTag: d50b027f-acf8-4d10-b477-c23ca9f63c35
+		summarizeBy: sum
+		sourceColumn: ProfitMargin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DeliveryDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 93b6e16c-ca11-4ecc-878b-7b92e369c0da
+		summarizeBy: sum
+		sourceColumn: DeliveryDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeliveryPerformance
+		dataType: string
+		lineageTag: 40a00550-e5e6-4a3d-b196-f5b84c4f2ca1
+		summarizeBy: none
+		sourceColumn: DeliveryPerformance
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Sales = m
+		mode: import
+		source =
+				let
+				  Source = Staging_Orders,
+				  #"Filtered rows" = Table.SelectRows(Source, each ([DataQualityStatus] = "Valid")),
+				  #"Added custom" = Table.AddColumn(#"Filtered rows", "GrossSales", each [Quantity] * [UnitPrice]),
+				  #"Added custom 1" = Table.AddColumn(#"Added custom", "DiscountAmount", each [GrossSales] * [Discount]),
+				  #"Added custom 2" = Table.AddColumn(#"Added custom 1", "NetSales", each [GrossSales] - [DiscountAmount]),
+				  #"Added custom 3" = Table.AddColumn(#"Added custom 2", "TotalCost", each [Quantity] * [UnitCost]),
+				  #"Added custom 4" = Table.AddColumn(#"Added custom 3", "GrossProfit", each [NetSales] - [TotalCost]),
+				  #"Added custom 5" = Table.AddColumn(#"Added custom 4", "ProfitMargin", each if [NetSales] = 0 then null
+				else [GrossProfit] / [NetSales]),
+				  #"Added custom 6" = Table.AddColumn(#"Added custom 5", "DeliveryDays", each if [DeliveryDate] = null then null
+				else Duration.Days([DeliveryDate] - [OrderDate])),
+				  #"Added custom 7" = Table.AddColumn(#"Added custom 6", "DeliveryPerformance", each if [Status] = "Cancelled" then "Cancelled"
+				else if [Status] = "Pending" then "Pending"
+				else if [DeliveryDate] = null or [PromisedDate] = null then "Unknown"
+				else if [DeliveryDate] <= [PromisedDate] then "On Time"
+				else "Delayed"),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Added custom 7", {{"GrossSales", type number}, {"DiscountAmount", type number}, {"NetSales", type number}, {"TotalCost", type number}, {"GrossProfit", type number}, {"ProfitMargin", Percentage.Type}, {"DeliveryDays", Int64.Type}, {"DeliveryPerformance", type text}, {"Discount", Percentage.Type}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

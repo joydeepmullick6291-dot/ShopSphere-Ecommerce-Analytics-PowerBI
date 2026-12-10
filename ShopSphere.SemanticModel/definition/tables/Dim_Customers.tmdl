@@ -1,0 +1,70 @@
+table Dim_Customers
+	lineageTag: 30690b0b-3ffc-43dc-8e63-5524ee8743b1
+
+	column CustomerID
+		dataType: string
+		lineageTag: 9cdb1023-182f-4693-946e-b7edd2d618ad
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeGroup
+		dataType: string
+		lineageTag: 5f59cd52-294c-46b1-80cc-04a695f4360a
+		summarizeBy: none
+		sourceColumn: AgeGroup
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 46b1c718-6a8c-4982-9315-235abd3fc5c3
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 9bf08975-9978-4a63-b8fa-1247ead9c657
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 0839023d-4297-46a8-a16b-7cdbb154e083
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: 4a52ee50-c0d8-420e-bafa-c6124f7b2fdf
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Customers = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\ShopSphere\Data\Ecommerce_Raw_Data.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Customers", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"CustomerID", type text}, {"AgeGroup", type text}, {"City", type text}, {"State", type text}, {"Region", type text}, {"Segment", type text}}, "en-US"),
+				  #"Trimmed text" = Table.TransformColumns(#"Changed column type", {{"CustomerID", each Text.Trim(_), type nullable text}, {"AgeGroup", each Text.Trim(_), type nullable text}, {"City", each Text.Trim(_), type nullable text}, {"State", each Text.Trim(_), type nullable text}, {"Region", each Text.Trim(_), type nullable text}, {"Segment", each Text.Trim(_), type nullable text}}),
+				  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"CustomerID", each Text.Clean(_), type nullable text}, {"AgeGroup", each Text.Clean(_), type nullable text}, {"City", each Text.Clean(_), type nullable text}, {"State", each Text.Clean(_), type nullable text}, {"Region", each Text.Clean(_), type nullable text}, {"Segment", each Text.Clean(_), type nullable text}}),
+				  #"Capitalized each word" = Table.TransformColumns(#"Cleaned text", {{"City", each Text.Proper(_), type nullable text}, {"State", each Text.Proper(_), type nullable text}, {"Region", each Text.Proper(_), type nullable text}, {"Segment", each Text.Proper(_), type nullable text}}),
+				  #"Added custom" = Table.AddColumn(#"Capitalized each word", "CleanSegment", each if [Segment] = null or [Segment] = "" then "Unknown" else [Segment]),
+				  #"Removed columns" = Table.RemoveColumns(#"Added custom", {"Segment"}),
+				  #"Renamed columns" = Table.RenameColumns(#"Removed columns", {{"CleanSegment", "Segment"}})
+				in
+				  #"Renamed columns"
+
+	annotation PBI_ResultType = Table
+

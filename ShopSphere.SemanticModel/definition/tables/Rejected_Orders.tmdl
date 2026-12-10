@@ -1,0 +1,181 @@
+table Rejected_Orders
+	lineageTag: c9bede6b-a3e6-4a08-aa49-8f0941a9ae77
+
+	column OrderLineID
+		dataType: string
+		lineageTag: e6345b70-9fe8-40bb-9f49-6e47303f883d
+		summarizeBy: none
+		sourceColumn: OrderLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: string
+		lineageTag: d24ab461-4bee-452c-b763-1699bbd19828
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 21ce7135-d03f-4aa1-ab46-0d8d936e203b
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		lineageTag: 00cc6c6b-e5dc-4654-b17a-b5bd139f6097
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: b7214709-92c6-49b0-9e33-9fec6741d769
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f5acd66-7b3d-475b-a1a1-6f483d8f6806
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		lineageTag: 49e30ae3-6d68-43c6-9c92-e6c28620a298
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Channel
+		dataType: string
+		lineageTag: 8864eec8-b00c-48f8-8bf8-9e6c72a78164
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 3406ae20-2b1b-43c8-bece-74bfccb7589d
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column PromisedDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ed972c65-2e59-4f1a-8702-de860928cfd5
+		summarizeBy: none
+		sourceColumn: PromisedDate
+
+		variation Variation
+			isDefault
+			relationship: 40f5d1f5-525e-4a50-bc0d-b89e5a888890
+			defaultHierarchy: LocalDateTable_0307ba62-d02e-49e5-ad1e-d833b057ea38.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DeliveryDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4826d863-703f-40a0-a19c-742869b6f12f
+		summarizeBy: none
+		sourceColumn: DeliveryDate
+
+		variation Variation
+			isDefault
+			relationship: 5c3d759d-e897-473c-9b9d-28c8bceca1e6
+			defaultHierarchy: LocalDateTable_0215c49e-1bb8-4f48-8617-3490ad759d8d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OrderDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7d200c9d-dd45-4154-b0ce-258740440baa
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		variation Variation
+			isDefault
+			relationship: 64893712-aca8-4d7e-8cc2-15c82cde238e
+			defaultHierarchy: LocalDateTable_f346e9d4-cd19-49f2-b81f-db1ce112114a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UnitPrice
+		dataType: double
+		lineageTag: adb96c70-f7fe-4ba4-9233-6badfe367f37
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MatchedCustomerID
+		dataType: string
+		lineageTag: 146a4faa-3874-46ff-afd8-11ed940d116e
+		summarizeBy: none
+		sourceColumn: MatchedCustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MatchedProductID
+		dataType: string
+		lineageTag: c6dbebb7-5f35-4c5c-93c9-d3c56fbe756e
+		summarizeBy: none
+		sourceColumn: MatchedProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitCost
+		dataType: double
+		lineageTag: 8934152c-e975-4d84-a26c-476101ad7326
+		summarizeBy: sum
+		sourceColumn: UnitCost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DataQualityStatus
+		dataType: string
+		lineageTag: 31137ca1-e926-46ac-a8bc-a8436124bf5f
+		summarizeBy: none
+		sourceColumn: DataQualityStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Rejected_Orders = m
+		mode: import
+		source =
+				let
+				  Source = Staging_Orders,
+				  #"Filtered rows" = Table.SelectRows(Source, each ([DataQualityStatus] <> "Valid"))
+				in
+				  #"Filtered rows"
+
+	annotation PBI_ResultType = Table
+
